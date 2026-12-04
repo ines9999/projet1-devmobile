@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projet 1 - Recherche de chemin</title>
+  <style>
+    * { margin: 0; padding: 0; }
+    canvas {
+      display: block;
+      width: 100dvw;
+      height: 100dvh;
+      touch-action: none;
+      background: black;
+    }
+    .ui {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      font: 1rem system-ui, sans-serif;
+    }
+    button { padding: 0.4rem 0.8rem; cursor: pointer; }
+    #message { color: white; background: tomato; padding: 0.2rem 0.5rem; }
+    #message:empty { display: none; }
+  </style>
+  <script src="lib/mainloop.min.js"></script>
+  <script type="module" src="index.js"></script>
+</head>
+<body>
+  <canvas></canvas>
+  <div class="ui">
+    <button id="new-terrain">Nouveau terrain</button>
+    <span id="message"></span>
+  </div>
+</body>
+</html>
