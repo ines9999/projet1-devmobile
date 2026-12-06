@@ -49,9 +49,10 @@ canvas.addEventListener('pointerdown', event => {
   const cell = renderer.positionToCell(event.offsetX, event.offsetY);
   if (!automaton.isWalkable(cell.row, cell.col)) return; // hors grille ou mur
 
+  if (follower.isAt(cell)) return; // déjà à destination : on ne fait rien
+
   destination = cell;
   message.textContent = '';
-  if (follower.isAt(cell)) return; // déjà à destination
 
   automaton.flowFieldTo(cell.row, cell.col);
 
