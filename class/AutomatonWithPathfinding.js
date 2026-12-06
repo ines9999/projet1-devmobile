@@ -1,17 +1,17 @@
 import Automaton from './Automaton.js';
 
-// Hérite de Automaton et ajoute la recherche de chemin.
-// Cellule à 1 = libre, cellule à 0 = mur.
+// Même grille que Automaton, avec en plus la recherche de chemin
+// Ici : 1 = case libre, 0 = mur
 export default class AutomatonWithPathfinding extends Automaton {
 
   constructor({ rows, cols }) {
-    // Règle imposée pour le terrain : B678/S345678
+    // On appelle le constructeur de Automaton avec la règle B678/S345678
     super({ rows, cols, birth: [6, 7, 8], survival: [3, 4, 5, 6, 7, 8] });
     this.flowMap = [];
   }
 
-  // Crée le terrain : aléatoire à 55 %, puis 8 générations.
-  // On recommence s'il n'y a aucune cellule libre.
+  // Crée le terrain : grille au hasard, puis 8 tours pour former des murs
+  // S'il n'y a aucune case libre, on recommence
   generate(prob = 0.55, generations = 8) {
     do {
       this.randomize(prob);
@@ -20,11 +20,12 @@ export default class AutomatonWithPathfinding extends Automaton {
     this.initFlowMap();
   }
 
-  // Vrai si la case est dans la grille ET libre
+  // La case existe-t-elle et est-elle libre ?
   isWalkable(row, col) {
     return this.matrix.isValidIndex(row, col) && this.isAlive(row, col);
   }
 
+  // Liste de toutes les cases libres
   getFreeCells() {
     const cells = [];
     this.matrix.forEach((row, col) => {
@@ -33,22 +34,23 @@ export default class AutomatonWithPathfinding extends Automaton {
     return cells;
   }
 
+  // Une case libre choisie au hasard (pour placer le cercle au début)
   getRandomFreeCell() {
     const cells = this.getFreeCells();
     return cells[Math.floor(Math.random() * cells.length)];
   }
 
-  // Les 8 voisins (Moore) libres, sans passer par les bords.
-  // Une diagonale n'est permise que si les 2 cases qui la bordent sont libres.
+  // Les cases voisines où le cercle peut aller (8 directions)
   getWalkableNeighbors({ row, col }) {
     const neighbors = [];
     for (let dRow = -1; dRow <= 1; dRow++) {
       for (let dCol = -1; dCol <= 1; dCol++) {
-        if (dRow === 0 && dCol === 0) continue;
+        if (dRow === 0 && dCol === 0) continue; // on saute la case elle-même
 
         const next = { row: row + dRow, col: col + dCol };
-        if (!this.isWalkable(next.row, next.col)) continue;
+        if (!this.isWalkable(next.row, next.col)) continue; // mur ou hors grille
 
+        // En diagonale, on ne passe pas si un mur bloque le coin
         const isDiagonal = dRow !== 0 && dCol !== 0;
         if (isDiagonal && (!this.isWalkable(row + dRow, col) || !this.isWalkable(row, col + dCol))) continue;
 
@@ -58,7 +60,7 @@ export default class AutomatonWithPathfinding extends Automaton {
     return neighbors;
   }
 
-  // Code fourni : remplit la flowMap avec false partout
+  // code prof: Met false dans toutes les cases de la flowMap
   initFlowMap() {
     this.flowMap = [];
     for (let row = 0; row < this.rows; row++) {
@@ -69,8 +71,8 @@ export default class AutomatonWithPathfinding extends Automaton {
     }
   }
 
-  // Code fourni : parcours en largeur (BFS) depuis la destination.
-  // Chaque case retient la case voisine par laquelle on rejoint la destination.
+  // code prof: Part de la destination et s'étend case par case
+  // Chaque case retient la case voisine qui la rapproche de la destination
   flowFieldTo(row, col) {
     this.initFlowMap();
     const frontier = [];
@@ -90,7 +92,7 @@ export default class AutomatonWithPathfinding extends Automaton {
     this.flowMap[row][col] = false;
   }
 
-  // Prochaine case à rejoindre depuis (row, col), ou false
+  // La prochaine case où aller, ou false (arrivé ou impossible)
   getNextCell({ row, col }) {
     return this.flowMap[row][col];
   }
